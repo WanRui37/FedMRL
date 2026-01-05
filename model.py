@@ -10,7 +10,8 @@ import numpy as np
 
 # Define a simple model
 def create_model():
-    base_model = tf.keras.applications.DenseNet121(include_top=False, weights='imagenet', input_shape=(224, 224, 3))
+    base_model = tf.keras.applications.DenseNet121(include_top=False, weights=None, input_shape=(224, 224, 3))
+    base_model.load_weights("/home/ubuntu/.keras/models/densenet121_weights_tf_dim_ordering_tf_kernels_notop.h5")
         # Freeze all layers ""except the last two convolutional layers and the classification layer
 #         for layer in base_model.layers[:-5]:
 #             layer.trainable = False

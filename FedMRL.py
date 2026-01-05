@@ -1,6 +1,3 @@
-
-
-
 import os
 gpu=int(input("Which gpu number you would like to allocate:"))
 os.environ["CUDA_VISIBLE_DEVICES"]=str(gpu)
@@ -30,6 +27,7 @@ from tensorflow.keras.layers import Flatten
 from tensorflow.keras.layers import Dense
 from tensorflow.keras.optimizers import SGD
 from tensorflow.keras import backend as K
+from model import create_model
 
 
 def create_clients(data_dict):
@@ -110,19 +108,20 @@ def load_img_data(path):
 
     return np.array(images), np.array(one_hot_labels)
 
-train1,label1=load_img_data('client_1')
-train2,label2=load_img_data('client_2')
-train3,label3=load_img_data('client_3')
-train4,label4=load_img_data('client_4')
+train1,label1=load_img_data('isic_alpha_1.0/client_1')
+train2,label2=load_img_data('isic_alpha_1.0/client_2')
+train3,label3=load_img_data('isic_alpha_1.0/client_3')
+train4,label4=load_img_data('isic_alpha_1.0/client_4')
 
 
 # In[6]:
 
 
-#load test data
-test=np.load("test.npy")
-one_hot_labels=np.load("one_hot_labels.npy")
-print("import sucessfull")
+#load test data - 从valid文件夹加载验证集数据
+test, one_hot_labels = load_img_data('/mnt/data/FedMRL/ISIC2018/isic2018_by_folder/valid/')  # 假设验证集在valid文件夹中
+print("验证集导入成功")
+print(f"验证集数据形状: {test.shape}")
+print(f"验证集标签形状: {one_hot_labels.shape}")
 
 
 # In[25]:
@@ -377,11 +376,12 @@ import numpy as np
 initial_sigma = 2.0  
 sigma_decay_rate = 0.1  
 
+global_model = create_model()
 # Get the number of parameters in the global model
-# num_parameters = np.sum([np.prod(w.shape) for w in global_model.get_weights()])
+num_parameters = np.sum([np.prod(w.shape) for w in global_model.get_weights()])
 
 # Define the shape of the SOM grid to match the dimensionality of the global model parameters
-# som_shape = (5, 5)  # Define the number of rows and columns for the SOM grid
+som_shape = (5, 5)  # Define the number of rows and columns for the SOM grid
 
 # Initialize the SOM weights with random values
 som_weights_shape = (2,3, 101)
@@ -554,7 +554,7 @@ for comm_round in range(1):
             i=0 
             history_list=[]
 #             print(i)
-            local_model = SimpleMLP.build()
+            local_model = create_model()
             local_model.set_weights(global_weights)
 #             action = qm_agent.select_actions([np.array(states) for _ in range(4)])[0]
             action = qm_agent.select_actions([states] * 4)[0]
@@ -636,4 +636,3 @@ for comm_round in range(1):
 
 
 global_model.set_weights(best_weights)
-
